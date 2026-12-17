@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ecommerce_app/Views/Pages/View_models/home_cubit/home_cubit.dart';
 import 'package:ecommerce_app/models/product_item_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductItem extends StatelessWidget {
   final ProductItemModel product;
@@ -9,6 +11,7 @@ class ProductItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final homecubit = BlocProvider.of<HomeCubit>(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -39,10 +42,54 @@ class ProductItem extends StatelessWidget {
                     color: Colors.grey.shade600.withValues(alpha: 0.7),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.favorite_border,
-                    color: Colors.white,
-                    size: 18,
+                  child: BlocBuilder<HomeCubit, HomeState>(
+                    bloc: homecubit,
+                    buildWhen: (previous, current) =>
+                        (current is setFavoriteSuccess &&
+                            current.productId == product.id) ||
+                        (current is setFavoriteError) ||
+                        (current is setFavoriteLoading &&
+                            current.productId == product.id),
+                    builder: (context, state) {
+                      if (state is setFavoriteLoading) {
+                        return Center(
+                          child: CircularProgressIndicator.adaptive(),
+                        );
+                      } else if (state is setFavoriteError) {
+                        return Center(child: Icon(Icons.error));
+                      } else if (state is setFavoriteSuccess) {
+                        return state.isFavorite
+                            ? InkWell(
+                                onTap: () async =>
+                                    await homecubit.setFavorite(product),
+                                child: const Icon(
+                                  Icons.favorite,
+                                  color: Colors.red,
+                                  size: 18,
+                                ),
+                              )
+                            : InkWell(
+                                onTap: () async =>
+                                    await homecubit.setFavorite(product),
+                                child: const Icon(
+                                  Icons.favorite_border,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              );
+                      }
+
+                      return InkWell(
+                        onTap: () async => await homecubit.setFavorite(product),
+                        child: product.isFavorite
+                            ? Icon(Icons.favorite, color: Colors.red, size: 18)
+                            : Icon(
+                                Icons.favorite_border,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                      );
+                    },
                   ),
                 ),
               ),

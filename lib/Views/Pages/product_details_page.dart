@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:ecommerce_app/Views/Pages/View_models/favorite_cubit/favorite_cubit.dart';
+import 'package:ecommerce_app/Views/Pages/View_models/favorite_cubit/favorite_state.dart';
 import 'package:ecommerce_app/Views/Pages/View_models/home_cubit/product_details_cubit/product_details_cubit.dart';
 import 'package:ecommerce_app/Views/Pages/Widgets/counter_widget.dart';
 import 'package:ecommerce_app/Views/Pages/utils/app_colors.dart';
@@ -35,7 +37,6 @@ class ProductDetailsPage extends StatelessWidget {
 
           return Scaffold(
             extendBodyBehindAppBar: true,
-
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
@@ -47,13 +48,22 @@ class ProductDetailsPage extends StatelessWidget {
                 ),
               ),
               actions: [
-                IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.favorite_border),
+                BlocBuilder<FavoriteCubit, FavoriteState>(
+                  buildWhen: (previous, current) => current is FavoriteLoaded,
+                  builder: (context, favState) {
+                    final favoriteCubit = context.read<FavoriteCubit>();
+                    final isFav = favoriteCubit.isFavorite(product.id);
+                    return IconButton(
+                      onPressed: () => favoriteCubit.toggleFavorite(product),
+                      icon: Icon(
+                        isFav ? Icons.favorite : Icons.favorite_border,
+                        color: isFav ? Colors.red : Colors.grey,
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
-
             body: Stack(
               children: [
                 //--------------- Product Image ------------------//
@@ -111,7 +121,6 @@ class ProductDetailsPage extends StatelessWidget {
                                             fontWeight: FontWeight.w500,
                                           ),
                                     ),
-
                                     const SizedBox(height: 5),
 
                                     //--------------- Average Rating ------------------//
@@ -153,18 +162,18 @@ class ProductDetailsPage extends StatelessWidget {
                                 buildWhen: (previous, current) =>
                                     current is QuantityCounterLoaded ||
                                     current is ProductDetailsLoaded,
-                                builder: (context, state) {
-                                  if (state is QuantityCounterLoaded) {
+                                builder: (context, counterState) {
+                                  if (counterState is QuantityCounterLoaded) {
                                     return CounterWidget(
-                                      value: state.value,
+                                      value: counterState.value,
                                       productId: product.id,
                                       cubit: cubit,
                                     );
                                   }
 
-                                  if (state is ProductDetailsLoaded) {
+                                  if (counterState is ProductDetailsLoaded) {
                                     return CounterWidget(
-                                      value: state.product.quantity,
+                                      value: counterState.product.quantity,
                                       productId: product.id,
                                       cubit: cubit,
                                     );
@@ -183,7 +192,6 @@ class ProductDetailsPage extends StatelessWidget {
                             "Size",
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-
                           const SizedBox(height: 10),
 
                           BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
@@ -191,21 +199,22 @@ class ProductDetailsPage extends StatelessWidget {
                             buildWhen: (previous, current) =>
                                 current is SelectedSize ||
                                 current is ProductDetailsLoaded,
-                            builder: (context, state) {
+                            builder: (context, sizeState) {
                               return Row(
-                                children: ProductSize.values.map((size) {
+                                children: ProductSize.values.map((itemSize) {
+                                  final isSelected =
+                                      sizeState is SelectedSize &&
+                                      sizeState.size == itemSize;
                                   return InkWell(
                                     onTap: () {
-                                      cubit.selectSize(size);
+                                      cubit.selectSize(itemSize);
                                     },
                                     child: Container(
                                       width: 40,
                                       height: 40,
                                       margin: const EdgeInsets.only(right: 10),
                                       decoration: BoxDecoration(
-                                        color:
-                                            state is SelectedSize &&
-                                                state.size == size
+                                        color: isSelected
                                             ? Theme.of(context).primaryColor
                                             : const Color.fromARGB(
                                                 255,
@@ -217,20 +226,14 @@ class ProductDetailsPage extends StatelessWidget {
                                       ),
                                       alignment: Alignment.center,
                                       child: Text(
-                                        size.name.toUpperCase(),
-                                        style:
-                                            state is SelectedSize &&
-                                                state.size == size
-                                            ? const TextStyle(
-                                                color: AppColors.white,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w500,
-                                              )
-                                            : const TextStyle(
-                                                color: AppColors.black,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w500,
-                                              ),
+                                        itemSize.name,
+                                        style: TextStyle(
+                                          color: isSelected
+                                              ? AppColors.white
+                                              : AppColors.black,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                   );
@@ -246,7 +249,6 @@ class ProductDetailsPage extends StatelessWidget {
                             "Description",
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-
                           const SizedBox(height: 10),
 
                           Text(
@@ -293,7 +295,6 @@ class ProductDetailsPage extends StatelessWidget {
                                   ),
                                 ),
 
-                                // Push button to the right
                                 const Spacer(),
 
                                 //--------------- Add To Cart ------------------//
@@ -308,8 +309,9 @@ class ProductDetailsPage extends StatelessWidget {
                                         buildWhen: (previous, current) =>
                                             current is ProductAddedToCart ||
                                             current is ProductAddingToCart,
-                                        builder: (context, state) {
-                                          if (state is ProductAddingToCart) {
+                                        builder: (context, cartState) {
+                                          if (cartState
+                                              is ProductAddingToCart) {
                                             return ElevatedButton(
                                               onPressed: null,
                                               style: ElevatedButton.styleFrom(
@@ -320,7 +322,7 @@ class ProductDetailsPage extends StatelessWidget {
                                               child:
                                                   const CircularProgressIndicator.adaptive(),
                                             );
-                                          } else if (state
+                                          } else if (cartState
                                               is ProductAddedToCart) {
                                             return ElevatedButton(
                                               onPressed: null,

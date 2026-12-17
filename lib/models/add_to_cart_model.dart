@@ -28,6 +28,26 @@ class AddToCartModel {
       quantity: quantity ?? this.quantity,
     );
   }
+
+  // لتحويل الكائن إلى Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'product': product.toMap(),
+      'size': size,
+      'quantity': quantity,
+    };
+  }
+
+  // لإنشاء كائن من Map
+  factory AddToCartModel.fromMap(Map<String, dynamic> map) {
+    return AddToCartModel(
+      id: map['id'] ?? '',
+      product: ProductItemModel.fromMap(map['product']),
+      size: map['size'] ?? '',
+      quantity: map['quantity'] ?? 0,
+    );
+  }
 }
 
 List<AddToCartModel> dummyCart = [];

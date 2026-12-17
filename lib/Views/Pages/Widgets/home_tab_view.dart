@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:ecommerce_app/Views/Pages/View_models/favorite_cubit/favorite_cubit.dart';
 import 'package:ecommerce_app/Views/Pages/View_models/home_cubit/home_cubit.dart';
 import 'package:ecommerce_app/Views/Pages/View_models/home_cubit/product_details_cubit/product_details_cubit.dart';
 import 'package:ecommerce_app/Views/Pages/Widgets/product_item.dart';
@@ -15,6 +16,10 @@ class HomeTabBarView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeCubit, HomeState>(
       bloc: BlocProvider.of<HomeCubit>(context),
+      buildWhen: (previous, current) =>
+          current is HomeLoading ||
+          current is HomeError ||
+          current is HomeLoaded,
       builder: (context, state) {
         if (state is HomeLoading) {
           return const Center(child: CircularProgressIndicator.adaptive());
@@ -102,12 +107,19 @@ class HomeTabBarView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => pushScreen(
                         context,
-                        screen: BlocProvider(
-                          create: (context) {
-                            final cubit = ProductDetailsCubit();
-                            cubit.getProductDetails(productId);
-                            return cubit;
-                          },
+                        screen: MultiBlocProvider(
+                          providers: [
+                            BlocProvider(
+                              create: (context) {
+                                final cubit = ProductDetailsCubit();
+                                cubit.getProductDetails(productId);
+                                return cubit;
+                              },
+                            ),
+                            BlocProvider.value(
+                              value: BlocProvider.of<FavoriteCubit>(context),
+                            ),
+                          ],
                           child: ProductDetailsPage(productId: productId),
                         ),
                         withNavBar: false,

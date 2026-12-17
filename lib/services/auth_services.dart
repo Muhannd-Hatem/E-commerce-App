@@ -36,7 +36,7 @@ class AuthServicesImpl implements AuthServices {
   }
 
   @override
-  User? get currentUser => _firebaseAuth.currentUser; // تم تعديلها هنا أيضاً
+  User? get currentUser => _firebaseAuth.currentUser;
 
   @override
   Future<void> logout() async {

@@ -1,4 +1,24 @@
-enum ProductSize { s, m, l, xl }
+enum ProductSize {
+  s,
+  m,
+  l,
+  xl;
+
+  static ProductSize fromString(String size) {
+    switch (size.toUpperCase()) {
+      case 'S':
+        return ProductSize.s;
+      case 'M':
+        return ProductSize.m;
+      case 'L':
+        return ProductSize.l;
+      case 'xl':
+        return ProductSize.xl;
+      default:
+        return ProductSize.s;
+    }
+  }
+}
 
 class ProductItemModel {
   final String id;
@@ -20,14 +40,7 @@ class ProductItemModel {
     required this.category,
     this.isFavorite = false,
     this.description =
-        "Lorem Ipsum is simply dummy text of the printing and typesetting industry. "
-        "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, "
-        "when an unknown printer took a galley of type and scrambled it to make a type "
-        "specimen book. It has survived not only five centuries, but also the leap into "
-        "electronic typesetting, remaining essentially unchanged. It was popularised in "
-        "the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, "
-        "and more recently with desktop publishing software like Aldus PageMaker "
-        "including versions of Lorem Ipsum.",
+        "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
     this.avarageRate = 4.5,
     this.quantity = 1,
     this.size,
@@ -39,10 +52,11 @@ class ProductItemModel {
     String? name,
     int? price,
     String? category,
-    bool? isFavorite,
+    // bool? isFavorite,
     String? description,
     double? avarageRate,
     int? quantity,
+    required bool isFavorite,
   }) {
     return ProductItemModel(
       id: id ?? this.id,
@@ -50,7 +64,7 @@ class ProductItemModel {
       name: name ?? this.name,
       price: price ?? this.price,
       category: category ?? this.category,
-      isFavorite: isFavorite ?? this.isFavorite,
+      // isFavorite: isFavorite ?? this.isFavorite,
       description: description ?? this.description,
       avarageRate: avarageRate ?? this.avarageRate,
       quantity: quantity ?? this.quantity,
@@ -72,22 +86,22 @@ class ProductItemModel {
     };
   }
 
-  factory ProductItemModel.fromMap(
-    Map<String, dynamic> map,
-    String documentId,
-  ) {
+  factory ProductItemModel.fromMap(Map<String, dynamic> map) {
     return ProductItemModel(
-      id: documentId,
-      imgUrl: map['imgUrl'],
-      name: map['name'],
-      price: map['price'],
-      category: map['category'],
-      isFavorite: map['isFavorite'],
-      description: map['description'],
-      avarageRate: map['avarageRate'],
-      quantity: map['quantity'],
+      id: map['id'] ?? '',
+      imgUrl: (map['imgUrl'] ?? '').toString().trim(),
+      name: map['name'] ?? '',
+      price: (map['price'] ?? 0).toInt(),
+      category: map['category'] ?? '',
+      isFavorite: map['isFavorite'] ?? false,
+      description: map['description'] ?? '',
+      avarageRate: (map['avarageRate'] ?? 4.5).toDouble(),
+      quantity: (map['quantity'] ?? 1).toInt(),
       size: map['size'] != null
-          ? ProductSize.values.firstWhere((e) => e.name == map['size'])
+          ? ProductSize.values.firstWhere(
+              (e) => e.name == map['size'],
+              orElse: () => ProductSize.s,
+            )
           : null,
     );
   }
@@ -100,7 +114,7 @@ List<ProductItemModel> products = [
         "https://images.pexels.com/photos/22432991/pexels-photo-22432991.jpeg",
     name: "Luxury Leather Bags",
     price: 2500,
-    category: "Women's Fashion",
+    category: "",
     isFavorite: false,
     description:
         "True luxury isn't just seen—it is felt. Our leather bags are designed for the discerning individual who appreciates understated sophistication. Every edge is hand-finished, every seam intentionally placed, creating a silhouette that balances modern aesthetic with heritage artistry",
